@@ -29,11 +29,23 @@ public class MainActivity extends Activity {
     private MediaPlayer themePlayer;
 
     private static class Accounts extends SQLiteOpenHelper {
-        Accounts(Context c){super(c,"fasvora_accounts.db",null,1);}
+        Accounts(Context c){super(c,"fasvora_accounts.db",null,2);}
         public void onCreate(SQLiteDatabase d){
-            d.execSQL("CREATE TABLE accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL COLLATE NOCASE UNIQUE, salt TEXT NOT NULL, password_hash TEXT NOT NULL, created_at INTEGER NOT NULL)");
+            d.execSQL("CREATE TABLE accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL COLLATE NOCASE UNIQUE, salt TEXT NOT NULL, password_hash TEXT NOT NULL, created_at INTEGER NOT NULL, role TEXT NOT NULL DEFAULT 'PLAYER')");
+            createGameTables(d);
         }
-        public void onUpgrade(SQLiteDatabase d,int oldV,int newV){}
+        private void createGameTables(SQLiteDatabase d){
+            d.execSQL("CREATE TABLE IF NOT EXISTS player_data (account_id INTEGER PRIMARY KEY, cash INTEGER NOT NULL DEFAULT 5000, bank INTEGER NOT NULL DEFAULT 10000, faction TEXT NOT NULL DEFAULT 'شهروند', rank TEXT NOT NULL DEFAULT 'شهروند', level INTEGER NOT NULL DEFAULT 1, xp INTEGER NOT NULL DEFAULT 0)");
+            d.execSQL("CREATE TABLE IF NOT EXISTS transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL, kind TEXT NOT NULL, amount INTEGER NOT NULL, note TEXT NOT NULL, created_at INTEGER NOT NULL)");
+            d.execSQL("CREATE TABLE IF NOT EXISTS chat_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id INTEGER NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL)");
+        }
+        public void onUpgrade(SQLiteDatabase d,int oldV,int newV){
+            if(oldV<2){
+                d.execSQL("ALTER TABLE accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'PLAYER'");
+                d.execSQL("UPDATE accounts SET role='OWNER' WHERE id=(SELECT MIN(id) FROM accounts)");
+                createGameTables(d);
+            }
+        }
         private String hash(String password, byte[] salt) throws Exception {
             PBEKeySpec spec=new PBEKeySpec(password.toCharArray(),salt,120000,256);
             byte[] out=SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1").generateSecret(spec).getEncoded();
@@ -45,15 +57,93 @@ public class MainActivity extends Activity {
             android.content.ContentValues v=new android.content.ContentValues();
             v.put("username",name); v.put("salt",Base64.encodeToString(salt,Base64.NO_WRAP));
             v.put("password_hash",hash(pass,salt)); v.put("created_at",System.currentTimeMillis());
-            return d.insert("accounts",null,v)!=-1;
+            Cursor count=d.rawQuery("SELECT COUNT(*) FROM accounts",null);
+            boolean first=false; try{if(count.moveToFirst())first=count.getInt(0)==0;}finally{count.close();}
+            v.put("role",first?"OWNER":"PLAYER");
+            long id=d.insert("accounts",null,v);
+            if(id==-1)return false;
+            ensureProfile(name); return true;
         }
         boolean login(String name,String pass) throws Exception {
             Cursor c=getReadableDatabase().rawQuery("SELECT salt,password_hash FROM accounts WHERE username=? COLLATE NOCASE",new String[]{name});
-            try {
-                if(!c.moveToFirst()) return false;
-                byte[] salt=Base64.decode(c.getString(0),Base64.NO_WRAP);
-                return hash(pass,salt).equals(c.getString(1));
-            } finally { c.close(); }
+            try{if(!c.moveToFirst())return false; byte[] salt=Base64.decode(c.getString(0),Base64.NO_WRAP); return hash(pass,salt).equals(c.getString(1));}
+            finally{c.close();}
+        }
+        private long accountId(String name){
+            Cursor c=getReadableDatabase().rawQuery("SELECT id FROM accounts WHERE username=? COLLATE NOCASE",new String[]{name});
+            try{return c.moveToFirst()?c.getLong(0):-1;}finally{c.close();}
+        }
+        void ensureProfile(String name){
+            long id=accountId(name); if(id<0)return;
+            android.content.ContentValues v=new android.content.ContentValues();
+            v.put("account_id",id); v.put("cash",5000); v.put("bank",10000);
+            v.put("faction","شهروند"); v.put("rank","شهروند"); v.put("level",1); v.put("xp",0);
+            getWritableDatabase().insertWithOnConflict("player_data",null,v,SQLiteDatabase.CONFLICT_IGNORE);
+        }
+        String role(String name){
+            Cursor c=getReadableDatabase().rawQuery("SELECT role FROM accounts WHERE username=? COLLATE NOCASE",new String[]{name});
+            try{return c.moveToFirst()?c.getString(0):"PLAYER";}finally{c.close();}
+        }
+        String[] stats(String name){
+            ensureProfile(name); long id=accountId(name);
+            Cursor c=getReadableDatabase().rawQuery("SELECT cash,bank,faction,rank,level,xp FROM player_data WHERE account_id=?",new String[]{String.valueOf(id)});
+            try{if(!c.moveToFirst())return new String[]{"0","0","شهروند","شهروند","1","0"};
+                return new String[]{c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getString(4),c.getString(5)};}
+            finally{c.close();}
+        }
+        void setFaction(String name,String faction,String rank){
+            long id=accountId(name); if(id<0)return;
+            android.content.ContentValues v=new android.content.ContentValues(); v.put("faction",faction); v.put("rank",rank);
+            getWritableDatabase().update("player_data",v,"account_id=?",new String[]{String.valueOf(id)});
+        }
+        boolean work(String name){
+            long id=accountId(name); if(id<0)return false;
+            SQLiteDatabase d=getWritableDatabase(); d.beginTransaction();
+            try{
+                d.execSQL("UPDATE player_data SET cash=cash+1500, xp=xp+25 WHERE account_id=?",new Object[]{id});
+                android.content.ContentValues v=new android.content.ContentValues();
+                v.put("account_id",id); v.put("kind","JOB"); v.put("amount",1500); v.put("note","پاداش شغل آزمایشی"); v.put("created_at",System.currentTimeMillis());
+                d.insert("transactions",null,v); d.setTransactionSuccessful(); return true;
+            }finally{d.endTransaction();}
+        }
+        boolean bankMove(String name,long amount,boolean deposit){
+            if(amount<=0)return false; long id=accountId(name); if(id<0)return false;
+            SQLiteDatabase d=getWritableDatabase(); d.beginTransaction();
+            try{
+                String sql=deposit
+                    ?"UPDATE player_data SET cash=cash-?, bank=bank+? WHERE account_id=? AND cash>=?"
+                    :"UPDATE player_data SET bank=bank-?, cash=cash+? WHERE account_id=? AND bank>=?";
+                d.execSQL(sql,new Object[]{amount,amount,id,amount});
+                Cursor c=d.rawQuery("SELECT changes()",null); boolean changed=false;
+                try{changed=c.moveToFirst()&&c.getInt(0)==1;}finally{c.close();}
+                if(!changed)return false;
+                android.content.ContentValues v=new android.content.ContentValues();
+                v.put("account_id",id); v.put("kind",deposit?"DEPOSIT":"WITHDRAW");
+                v.put("amount",amount); v.put("note",deposit?"واریز به بانک":"برداشت از بانک");
+                v.put("created_at",System.currentTimeMillis()); d.insert("transactions",null,v);
+                d.setTransactionSuccessful(); return true;
+            }finally{d.endTransaction();}
+        }
+        String history(String name){
+            long id=accountId(name); StringBuilder out=new StringBuilder();
+            Cursor c=getReadableDatabase().rawQuery("SELECT kind,amount,note FROM transactions WHERE account_id=? ORDER BY id DESC LIMIT 15",new String[]{String.valueOf(id)});
+            try{while(c.moveToNext())out.append(c.getString(2)).append(" • ").append(c.getString(1)).append(" $").append("\n");}
+            finally{c.close();}
+            return out.length()==0?"هنوز تراکنشی ثبت نشده است.":out.toString();
+        }
+        void sendChat(String name,String body){
+            long id=accountId(name); if(id<0)return;
+            android.content.ContentValues v=new android.content.ContentValues(); v.put("account_id",id); v.put("body",body); v.put("created_at",System.currentTimeMillis());
+            getWritableDatabase().insert("chat_messages",null,v);
+        }
+        String chatHistory(){
+            StringBuilder out=new StringBuilder();
+            Cursor c=getReadableDatabase().rawQuery("SELECT a.username,a.role,m.body FROM chat_messages m JOIN accounts a ON a.id=m.account_id ORDER BY m.id DESC LIMIT 40",null);
+            try{while(c.moveToNext()){
+                if("OWNER".equals(c.getString(1)))out.append("👑 OWNER | ");
+                out.append(c.getString(0)).append(": ").append(c.getString(2)).append("\n");
+            }}finally{c.close();}
+            return out.length()==0?"هنوز پیامی ثبت نشده است.":out.toString();
         }
     }
 
@@ -98,7 +188,7 @@ public class MainActivity extends Activity {
                 if(db.register(u,p)){showMessage("حساب با موفقیت ساخته شد. اکنون وارد حساب شدی.",true);registerMode=false;refreshMode();}
                 else showMessage("این نام کاربری قبلاً ثبت شده است.",false);
             }else{
-                if(db.login(u,p)){showDashboard(u);}
+                if(db.login(u,p)){db.ensureProfile(u);showDashboard(u);}
                 else showMessage("نام کاربری یا رمز عبور اشتباه است.",false);
             }
         }catch(Exception e){showMessage("خطا در ذخیره‌سازی حساب. دوباره تلاش کن.",false);}
@@ -255,6 +345,67 @@ public class MainActivity extends Activity {
         showCatalog(account,"دستورهای ادمین‌ها",commands);
     }
 
+    private void showProfile(String account){
+        String[] p=db.stats(account); String role=db.role(account);
+        String tag="OWNER".equals(role)?"\n👑 OWNER | مالک اصلی":"\nبازیکن";
+        showSection(account,"پروفایل شخصیت","نام: "+account+tag+"\nفکشن: "+p[2]+"\nرتبه: "+p[3]+"\nسطح: "+p[4]+"\nامتیاز تجربه: "+p[5]+"\nپول نقد: "+p[0]+"\nبانک: "+p[1]+"\n\nاطلاعات این نسخه فقط روی همین دستگاه ذخیره می‌شود.");
+    }
+    private void showEconomy(String account){
+        String[] p=db.stats(account);
+        ScrollView scroll=new ScrollView(this); LinearLayout page=new LinearLayout(this);
+        page.setOrientation(1); page.setPadding(18,20,18,24);
+        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
+        scroll.addView(page); setContentView(scroll);
+        page.addView(text("کیف پول و بانک",25,Color.WHITE,true));
+        addPanel(page,"موجودی نقد","$"+p[0]); addPanel(page,"موجودی بانک","$"+p[1]);
+        addTile(page,"واریز به بانک","DEPOSIT",()->bankDialog(account,true));
+        addTile(page,"برداشت از بانک","WITHDRAW",()->bankDialog(account,false));
+        addTile(page,"سوابق تراکنش","TRANSACTION HISTORY",()->showSection(account,"سوابق مالی",db.history(account)));
+        addTile(page,"بازگشت","BACK",()->showDashboard(account));
+    }
+    private void bankDialog(String account,boolean deposit){
+        EditText amount=field("مبلغ به عدد",false); amount.setInputType(InputType.TYPE_CLASS_NUMBER);
+        new android.app.AlertDialog.Builder(this).setTitle(deposit?"واریز به بانک":"برداشت از بانک").setView(amount)
+            .setNegativeButton("لغو",null).setPositiveButton("تأیید",(d,w)->{
+                try{
+                    long value=Long.parseLong(amount.getText().toString().trim());
+                    boolean ok=db.bankMove(account,value,deposit);
+                    new android.app.AlertDialog.Builder(this).setMessage(ok?"تراکنش با موفقیت ثبت شد.":"مبلغ نامعتبر است یا موجودی کافی نیست.")
+                        .setPositiveButton("باشه",(x,y)->showEconomy(account)).show();
+                }catch(Exception e){new android.app.AlertDialog.Builder(this).setMessage("مبلغ واردشده معتبر نیست.").setPositiveButton("باشه",null).show();}
+            }).show();
+    }
+    private void showFaction(String account){
+        final String[] factions={"شهروند","پلیس","FBI","مدیک","آتش‌نشانی","ارتش","دولت","خبرنگاری","مکانیکی","تاکسی‌رانی"};
+        new android.app.AlertDialog.Builder(this).setTitle("انتخاب فکشن آزمایشی")
+            .setItems(factions,(d,which)->{
+                String faction=factions[which]; db.setFaction(account,faction,"عضو آزمایشی");
+                new android.app.AlertDialog.Builder(this).setMessage("فکشن محلی روی این دستگاه به‌روزرسانی شد. این انتخاب تأیید استخدام یا دسترسی واقعی نیست.")
+                    .setPositiveButton("باشه",(x,y)->showProfile(account)).show();
+            }).setNegativeButton("لغو",null).show();
+    }
+    private void showChat(String account){
+        ScrollView scroll=new ScrollView(this); LinearLayout page=new LinearLayout(this);
+        page.setOrientation(1); page.setPadding(18,20,18,24);
+        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
+        scroll.addView(page); setContentView(scroll);
+        page.addView(text("چت محلی FASVORA",24,Color.WHITE,true));
+        addPanel(page,"پیام‌ها",db.chatHistory());
+        addTile(page,"ارسال پیام","SEND MESSAGE",()->{
+            EditText body=field("پیام خود را بنویس",false);
+            new android.app.AlertDialog.Builder(this).setTitle("پیام جدید").setView(body)
+                .setNegativeButton("لغو",null).setPositiveButton("ارسال",(d,w)->{
+                    String value=body.getText().toString().trim();
+                    if(!value.isEmpty()&&value.length()<=300){db.sendChat(account,value);showChat(account);}
+                }).show();
+        });
+        addTile(page,"بازگشت","BACK",()->showDashboard(account));
+    }
+    private void doWork(String account){
+        boolean ok=db.work(account);
+        new android.app.AlertDialog.Builder(this).setMessage(ok?"پاداش آزمایشی ۱۵۰۰ دلار ثبت شد.":"ثبت فعالیت انجام نشد.")
+            .setPositiveButton("باشه",(d,w)->showEconomy(account)).show();
+    }
     private void showDashboard(String account){
         ScrollView scroll=new ScrollView(this);
         LinearLayout page=new LinearLayout(this); page.setOrientation(1);
@@ -277,14 +428,18 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams heroParams=new LinearLayout.LayoutParams(-1,190);
         heroParams.topMargin=14; heroParams.bottomMargin=12;
         page.addView(hero,heroParams);
-        addPanel(page,"خوش آمدی، "+account,"حساب کاربری محلی این دستگاه");
+        String ownerMark="OWNER".equals(db.role(account))?"  👑 OWNER | مالک اصلی":"";
+        addPanel(page,"خوش آمدی، "+account+ownerMark,"حساب کاربری محلی این دستگاه");
         addPanel(page,"وضعیت سرور","اتصال سرور هنوز پیکربندی نشده است. پس از تنظیم آدرس سرور، امکان اتصال واقعی فعال می‌شود.");
         addTile(page,"اتصال به سرور","CONNECT TO SERVER",()->new android.app.AlertDialog.Builder(this)
             .setTitle("اتصال به FASVORA")
             .setMessage("اتصال آنلاین هنوز راه‌اندازی نشده است. حساب فعلی فقط روی همین دستگاه ذخیره می‌شود.")
             .setPositiveButton("متوجه شدم",null).show());
         addPanel(page,"دسترسی سریع","بخش‌های اصلی برنامه");
-        addTile(page,"پروفایل بازیکن","PLAYER PROFILE",()->showSection(account,"پروفایل","نام کاربری: "+account+"\nحساب فعلی: محلی روی این دستگاه"));
+        addTile(page,"پروفایل بازیکن","PLAYER PROFILE",()->showProfile(account));
+        addTile(page,"اقتصاد و بانک","WALLET & BANK",()->showEconomy(account));
+        addTile(page,"فکشن و رتبه آزمایشی","FACTION & RANK",()->showFaction(account));
+        addTile(page,"چت محلی","LOCAL CHAT",()->showChat(account));
         addTile(page,"گوشی و مخاطبین","IN-GAME PHONE",()->showPhone(account));
         addTile(page,"کارت پزشکی و بیماری‌ها","MEDICAL ID",()->showMedicalCard(account));
         addTile(page,"ناوگان و پارکینگ فکشن‌ها","FACTION VEHICLES",()->showVehicleFleet(account));
@@ -295,6 +450,7 @@ public class MainActivity extends Activity {
         addTile(page,"فروشگاه اسکین","SKIN SHOP",()->showSection(account,"فروشگاه اسکین","فروشگاه نمایشی آماده شده؛ خرید و موجودی آنلاین هنوز به سرویس امن سمت سرور نیاز دارد."));
         addTile(page,"قوانین و سیستم‌های سرور","SERVER DESIGN",()->showServerDesign(account));
         addTile(page,"شغل‌ها و رتبه‌بندی","JOBS & RANKS",()->showJobs(account));
+        addTile(page,"انجام فعالیت شغلی آزمایشی","WORK • +$1500",()->doWork(account));
         addTile(page,"راهنمای دستورهای بازیکنان","PLAYER COMMANDS",()->showUserCommands(account));
         addTile(page,"راهنمای دستورهای ادمین‌ها","ADMIN COMMANDS",()->showAdminCommands(account));
         addTile(page,"اخبار دولتی و اطلاعیه‌ها","GOVERNMENT NEWS",()->showGovernmentNews(account));
