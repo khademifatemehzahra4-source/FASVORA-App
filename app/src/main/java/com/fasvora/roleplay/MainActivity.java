@@ -120,9 +120,15 @@ public class MainActivity extends Activity {
     }
     private void addTile(LinearLayout parent,String heading,String subtitle,Runnable click){
         TextView b=text(heading+"\n"+subtitle,16,Color.WHITE,true);
+        b.setGravity(Gravity.CENTER);
+        b.setMinHeight(76);
+        b.setPadding(18,14,18,14);
+        b.setLineSpacing(3f,1.05f);
         b.setBackground(shape(0xff251735,0xff8d4bc1));
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=9;
-        parent.addView(b,p); b.setOnClickListener(v->click.run());
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
+        p.topMargin=10; p.bottomMargin=2;
+        parent.addView(b,p);
+        b.setOnClickListener(v->click.run());
     }
 
     private void showCatalog(String account,String title,String[] rows){
@@ -201,11 +207,22 @@ public class MainActivity extends Activity {
         page.setPadding(18,22,18,24);
         page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
         scroll.addView(page); setContentView(scroll); root=page;
-        ImageView crest=new ImageView(this); crest.setImageResource(R.drawable.emblem_art); crest.setAdjustViewBounds(true); crest.setScaleType(ImageView.ScaleType.FIT_CENTER); page.addView(crest,new LinearLayout.LayoutParams(-1,150));
+        ImageView crest=new ImageView(this);
+        crest.setImageResource(R.drawable.emblem_art);
+        crest.setAdjustViewBounds(true);
+        crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams crestParams=new LinearLayout.LayoutParams(-1,132);
+        crestParams.bottomMargin=8;
+        page.addView(crest,crestParams);
         page.addView(text("FASVORA",32,Color.WHITE,true));
         page.addView(text("DARK EMPIRE  •  ROLEPLAY",12,accent,true));
-        ImageView hero=new ImageView(this); hero.setImageResource(R.drawable.dashboard_art); hero.setAdjustViewBounds(true); hero.setScaleType(ImageView.ScaleType.FIT_CENTER); page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
-        ImageView brand=new ImageView(this); brand.setImageResource(R.drawable.branding_collage); brand.setAdjustViewBounds(true); brand.setScaleType(ImageView.ScaleType.FIT_CENTER); LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2); bp.topMargin=12; page.addView(brand,bp);
+        ImageView hero=new ImageView(this);
+        hero.setImageResource(R.drawable.dashboard_art);
+        hero.setAdjustViewBounds(false);
+        hero.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        LinearLayout.LayoutParams heroParams=new LinearLayout.LayoutParams(-1,190);
+        heroParams.topMargin=14; heroParams.bottomMargin=12;
+        page.addView(hero,heroParams);
         addPanel(page,"خوش آمدی، "+account,"حساب کاربری محلی این دستگاه");
         addPanel(page,"وضعیت سرور","اتصال سرور هنوز پیکربندی نشده است. پس از تنظیم آدرس سرور، امکان اتصال واقعی فعال می‌شود.");
         addTile(page,"اتصال به سرور","CONNECT TO SERVER",()->new android.app.AlertDialog.Builder(this)
@@ -221,13 +238,11 @@ public class MainActivity extends Activity {
         addTile(page,"دسترسی رتبه‌ها و چت فکشن","RANK PERMISSIONS & FACTION CHAT",()->showFactionPermissions(account));
         addTile(page,"پاسپورت و مدارک","PASSPORT & ID",()->showPassport(account));
         addTile(page,"دستورهای اختصاصی شغل‌ها","JOB COMMANDS",()->showJobCommands(account));
-        addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showCommands(account,false));
-        addTile(page,"دستورهای ادمین‌ها","ADMIN COMMANDS",()->showCommands(account,true));
         addTile(page,"فروشگاه اسکین","SKIN SHOP",()->showSection(account,"فروشگاه اسکین","فروشگاه نمایشی آماده شده؛ خرید و موجودی آنلاین هنوز به سرویس امن سمت سرور نیاز دارد."));
         addTile(page,"قوانین و سیستم‌های سرور","SERVER DESIGN",()->showServerDesign(account));
         addTile(page,"شغل‌ها و رتبه‌بندی","JOBS & RANKS",()->showJobs(account));
-        addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showUserCommands(account));
-        addTile(page,"دستورهای ادمین‌ها","ADMIN COMMANDS",()->showAdminCommands(account));
+        addTile(page,"راهنمای دستورهای بازیکنان","PLAYER COMMANDS",()->showUserCommands(account));
+        addTile(page,"راهنمای دستورهای ادمین‌ها","ADMIN COMMANDS",()->showAdminCommands(account));
         addTile(page,"اخبار دولتی و اطلاعیه‌ها","GOVERNMENT NEWS",()->showGovernmentNews(account));
         addTile(page,"مناطق فکشن‌ها و مجوز ورود","FACTION ZONES & ACCESS",()->showZones(account));
         addTile(page,"پشتیبانی و پیام به ادمین","ADMIN SUPPORT",()->showSupport(account));
@@ -249,9 +264,14 @@ public class MainActivity extends Activity {
         root.setPadding(24,28,24,28); root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
         scroll.addView(root); setContentView(scroll);
-        ImageView crest=new ImageView(this); crest.setImageResource(R.drawable.emblem_art); crest.setAdjustViewBounds(true); crest.setScaleType(ImageView.ScaleType.FIT_CENTER); root.addView(crest,new LinearLayout.LayoutParams(-1,190));
-        ImageView cover=new ImageView(this); cover.setImageResource(R.drawable.login_art); cover.setAdjustViewBounds(true); cover.setScaleType(ImageView.ScaleType.CENTER_CROP); root.addView(cover,new LinearLayout.LayoutParams(-1,190));
-        root.addView(text("♛",34,accent,true)); root.addView(text("FASVORA",36,Color.WHITE,true));
+        ImageView crest=new ImageView(this);
+        crest.setImageResource(R.drawable.emblem_art);
+        crest.setAdjustViewBounds(true);
+        crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout.LayoutParams crestParams=new LinearLayout.LayoutParams(-1,142);
+        crestParams.bottomMargin=10;
+        root.addView(crest,crestParams);
+        root.addView(text("FASVORA",36,Color.WHITE,true));
         root.addView(text("DARK EMPIRE  •  ROLEPLAY",13,accent,true));
         LinearLayout card=new LinearLayout(this); card.setOrientation(1); card.setPadding(16,16,16,16);
         card.setBackground(shape(0xff191225,accent)); LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.topMargin=24; root.addView(card,cp);
