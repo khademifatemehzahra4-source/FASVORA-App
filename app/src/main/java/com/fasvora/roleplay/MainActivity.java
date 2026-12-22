@@ -8,6 +8,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.view.Gravity;
 import android.widget.*;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.content.*;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -24,6 +26,7 @@ public class MainActivity extends Activity {
     private TextView message;
     private boolean registerMode=false;
     private Accounts db;
+    private MediaPlayer themePlayer;
 
     private static class Accounts extends SQLiteOpenHelper {
         Accounts(Context c){super(c,"fasvora_accounts.db",null,1);}
@@ -130,6 +133,7 @@ public class MainActivity extends Activity {
         page.addView(text("♛",42,accent,true));
         page.addView(text("FASVORA",32,Color.WHITE,true));
         page.addView(text("DARK EMPIRE  •  ROLEPLAY",12,accent,true));
+        ImageView hero=new ImageView(this); hero.setImageResource(R.drawable.dashboard_art); hero.setAdjustViewBounds(true); hero.setScaleType(ImageView.ScaleType.FIT_CENTER); page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
         addPanel(page,"خوش آمدی، "+account,"حساب کاربری محلی این دستگاه");
         addPanel(page,"وضعیت سرور","اتصال سرور هنوز پیکربندی نشده است. پس از تنظیم آدرس سرور، امکان اتصال واقعی فعال می‌شود.");
         addTile(page,"اتصال به سرور","CONNECT TO SERVER",()->new android.app.AlertDialog.Builder(this)
@@ -138,6 +142,8 @@ public class MainActivity extends Activity {
             .setPositiveButton("متوجه شدم",null).show());
         addPanel(page,"دسترسی سریع","بخش‌های اصلی برنامه");
         addTile(page,"پروفایل بازیکن","PLAYER PROFILE",()->showSection(account,"پروفایل","نام کاربری: "+account+"\nحساب فعلی: محلی روی این دستگاه"));
+        addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showCommands(account,false));
+        addTile(page,"دستورهای ادمین‌ها","ADMIN COMMANDS",()->showCommands(account,true));
         addTile(page,"فروشگاه اسکین","SKIN SHOP",()->showSection(account,"فروشگاه اسکین","فروشگاه نمایشی آماده شده؛ خرید و موجودی آنلاین هنوز به سرویس امن سمت سرور نیاز دارد."));
         addTile(page,"اخبار و رویدادها","NEWS & EVENTS",()->showSection(account,"اخبار و رویدادها","اعلان‌های زنده پس از راه‌اندازی سرویس آنلاین نمایش داده می‌شوند."));
         addTile(page,"پشتیبانی","SUPPORT",()->showSection(account,"پشتیبانی","بخش پشتیبانی FASVORA"));
@@ -159,29 +165,63 @@ public class MainActivity extends Activity {
         root.setPadding(24,28,24,28); root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
         scroll.addView(root); setContentView(scroll);
-        root.addView(text("♛",54,accent,true)); root.addView(text("FASVORA",36,Color.WHITE,true));
+        ImageView cover=new ImageView(this); cover.setImageResource(R.drawable.login_art); cover.setAdjustViewBounds(true); cover.setScaleType(ImageView.ScaleType.FIT_CENTER); root.addView(cover,new LinearLayout.LayoutParams(-1,230));
+        root.addView(text("♛",34,accent,true)); root.addView(text("FASVORA",36,Color.WHITE,true));
         root.addView(text("DARK EMPIRE  •  ROLEPLAY",13,accent,true));
         LinearLayout card=new LinearLayout(this); card.setOrientation(1); card.setPadding(16,16,16,16);
         card.setBackground(shape(0xff191225,accent)); LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.topMargin=24; root.addView(card,cp);
         card.addView(text("FASVORA ROLEPLAY",22,Color.WHITE,true)); card.addView(text("پنل حساب کاربری",15,accent,true));
         form=new LinearLayout(this); form.setOrientation(1); form.setPadding(0,12,0,0); card.addView(form); refreshMode();
     }
-\n    @Override public void onCreate(Bundle state){
-        super.onCreate(state); db=new Accounts(this);
-        getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
-        ScrollView scroll=new ScrollView(this);root=new LinearLayout(this);root.setOrientation(1);
-        root.setPadding(24,28,24,28);root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
-        scroll.addView(root);setContentView(scroll);
-        root.addView(text("♛",54,accent,true));root.addView(text("FASVORA",36,Color.WHITE,true));
-        root.addView(text("DARK EMPIRE  •  ROLEPLAY",13,accent,true));
-        LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(16,16,16,16);
-        card.setBackground(shape(0xff191225,accent));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.topMargin=24;root.addView(card,cp);
-        card.addView(text("FASVORA ROLEPLAY",22,Color.WHITE,true));
-        card.addView(text("پنل حساب کاربری",15,accent,true));
-        form=new LinearLayout(this);form.setOrientation(1);form.setPadding(0,12,0,0);card.addView(form);
-        refreshMode();
-        root.addView(text("ACCOUNT  •  PROFILE  •  COMMUNITY",12,0xffc8bdd5,true));
+\n    private void startIntro(){
+        try{
+            themePlayer=MediaPlayer.create(this,R.raw.empire_theme);
+            if(themePlayer!=null){themePlayer.setLooping(true);themePlayer.setVolume(0.42f,0.42f);themePlayer.start();}
+            VideoView video=new VideoView(this);
+            video.setBackgroundColor(bg);
+            setContentView(video);
+            video.setVideoURI(Uri.parse("android.resource://"+getPackageName()+"/"+R.raw.intro));
+            video.setOnCompletionListener(mp->setLoginScreen());
+            video.setOnErrorListener((mp,what,extra)->{setLoginScreen();return true;});
+            video.start();
+        }catch(Exception e){setLoginScreen();}
     }
-    @Override protected void onDestroy(){if(db!=null)db.close();super.onDestroy();}
+    private void showCommands(String account,boolean admin){
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(18,20,18,24);
+        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
+        scroll.addView(page); setContentView(scroll);
+        page.addView(text("FASVORA COMMAND CENTER",22,Color.WHITE,true));
+        if(!admin){
+            addPanel(page,"دستورهای بازیکنان","دستورهای عمومی قابل استفاده توسط بازیکنان");
+            String[][] commands={
+                {"/help","نمایش راهنمای دستورها"},{"/stats","نمایش آمار و مشخصات بازیکن"},
+                {"/report","ارسال گزارش به تیم مدیریت"},{"/pm [id] [text]","ارسال پیام خصوصی"},
+                {"/pay [id] [amount]","انتقال پول در صورت داشتن موجودی کافی"},{"/gps","نمایش راهنمای مسیرها"},
+                {"/rules","مشاهده قوانین سرور"},{"/me [text]","نمایش کنش نقش‌آفرینی"},
+                {"/do [text]","توصیف وضعیت در نقش‌آفرینی"},{"/inventory","نمایش وسایل بازیکن"},
+                {"/shop","باز کردن فروشگاه"},{"/admins","نمایش مدیران آنلاین"},{"/job","راهنمای شغل‌ها"}
+            };
+            for(String[] c:commands)addPanel(page,c[0],c[1]);
+        }else{
+            addPanel(page,"دستورهای ادمین‌ها","این فهرست فقط مرجع است. اجرای دستورهای مدیریتی باید با سطح دسترسی تأییدشده در خود سرور انجام شود.");
+            String[][] commands={
+                {"/a [text]","چت مخصوص تیم مدیریت"},{"/kick [id] [reason]","اخراج بازیکن با ثبت دلیل"},
+                {"/ban [id] [reason]","محروم‌سازی طبق قوانین و ثبت گزارش"},{"/mute [id] [minutes]","محدودکردن موقت چت"},
+                {"/unmute [id]","برداشتن محدودیت چت"},{"/warn [id] [reason]","ثبت اخطار برای بازیکن"},
+                {"/freeze [id]","توقف موقت حرکت بازیکن"},{"/goto [id]","رفتن به موقعیت بازیکن"},
+                {"/gethere [id]","انتقال بازیکن به مدیر"},{"/setskin [id] [skin]","تغییر اسکین طبق مجوز"},
+                {"/setmoney [id] [amount]","تنظیم موجودی با ثبت لاگ"},{"/setadmin [id] [level]","تغییر سطح دسترسی توسط مالک مجاز"}
+            };
+            for(String[] c:commands)addPanel(page,c[0],c[1]);
+            addPanel(page,"امنیت","نمایش این فهرست به‌تنهایی هیچ دسترسی مدیریتی ایجاد نمی‌کند. سرور باید هویت و سطح دسترسی هر مدیر را در هر درخواست بررسی کند.");
+        }
+        addTile(page,"بازگشت به داشبورد","BACK",()->showDashboard(account));
+    }
+    @Override public void onCreate(Bundle state){
+        super.onCreate(state); db=new Accounts(this);
+        getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg);
+        startIntro();
+    }
+    @Override protected void onDestroy(){if(themePlayer!=null){if(themePlayer.isPlaying())themePlayer.stop();themePlayer.release();themePlayer=null;} if(db!=null)db.close();super.onDestroy();}
 }
