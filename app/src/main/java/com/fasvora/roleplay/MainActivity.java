@@ -124,6 +124,64 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=9;
         parent.addView(b,p); b.setOnClickListener(v->click.run());
     }
+
+    private void showCatalog(String account,String title,String[] rows){
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(18,22,18,24);
+        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
+        scroll.addView(page); setContentView(scroll);
+        page.addView(text("♛",40,accent,true)); page.addView(text("FASVORA",30,Color.WHITE,true));
+        addPanel(page,title,"راهنمای داخل اپ • نسخه نمایشی؛ اجرای فرمان‌ها باید توسط سرور تأیید شود.");
+        for(String row:rows) addPanel(page,row.split("\\|",2)[0],row.contains("|")?row.split("\\|",2)[1]:"");
+        addTile(page,"بازگشت به داشبورد","BACK",()->showDashboard(account));
+    }
+    private void showJobs(String account){
+        String[] jobs={
+            "پلیس | کارآموز ← افسر تازه‌کار ← افسر ← سرگروهبان ← ستوان ← کاپیتان ← معاون رئیس ← رئیس پلیس",
+            "اورژانس | دانشجو ← امدادگر ← تکنسین ← پزشک ← پزشک ارشد ← سرپرست شیفت ← معاون رئیس ← رئیس اورژانس",
+            "مکانیکی | کارآموز ← تعمیرکار ← مکانیک ارشد ← متخصص موتور ← سرپرست تعمیرگاه ← معاون رئیس ← رئیس مکانیکی",
+            "تاکسی‌رانی | راننده آزمایشی ← راننده ← راننده ارشد ← راهنمای مسیر ← هماهنگ‌کننده ← معاون مدیر ← مدیر تاکسی‌رانی",
+            "دولت | کارمند ← کارشناس ← مدیر بخش ← معاون وزیر ← وزیر ← معاون رئیس دولت ← رئیس دولت",
+            "خبرنگاری | کارآموز ← خبرنگار ← خبرنگار ارشد ← سردبیر ← مدیر خبر ← معاون شبکه ← مدیر شبکه",
+            "گروه خلافکار/گنگ | عضو تازه‌وارد ← عضو رسمی ← عضو ارشد ← سرگروه ← دست راست لیدر ← معاون لیدر ← لیدر"
+        };
+        showCatalog(account,"شغل‌ها و رتبه‌بندی",jobs);
+    }
+    private void showUserCommands(String account){
+        String[] commands={
+            "/help | نمایش راهنمای فرمان‌ها",
+            "/stats | نمایش آمار و وضعیت شخصیت",
+            "/profile | نمایش پروفایل بازیکن",
+            "/inventory | نمایش وسایل و موجودی",
+            "/report [متن] | ارسال گزارش به تیم پشتیبانی",
+            "/rules | نمایش قوانین سرور",
+            "/time | نمایش ساعت و زمان بازی",
+            "/gps [مکان] | مسیریابی به مکان‌های مجاز",
+            "/pay [id] [مبلغ] | انتقال وجه طبق محدودیت‌های سرور",
+            "/job | نمایش شغل و رتبه فعلی",
+            "/faction | نمایش اطلاعات گروه یا سازمان",
+            "/rank | نمایش رتبه و شرایط ارتقا"
+        };
+        showCatalog(account,"دستورهای بازیکنان",commands);
+    }
+    private void showAdminCommands(String account){
+        String[] commands={
+            "/a [متن] | چت مخصوص مدیران",
+            "/spec [id] | مشاهده وضعیت بازیکن برای رسیدگی",
+            "/goto [id] | رفتن به موقعیت بازیکن با مجوز لازم",
+            "/gethere [id] | انتقال بازیکن با ثبت دلیل",
+            "/warn [id] [دلیل] | ثبت اخطار رسمی",
+            "/mute [id] [مدت] [دلیل] | محدودیت چت با ثبت گزارش",
+            "/kick [id] [دلیل] | اخراج طبق قوانین",
+            "/ban [id] [مدت] [دلیل] | محرومیت با ثبت لاگ",
+            "/jail [id] [مدت] [دلیل] | زندان مدیریتی طبق قوانین",
+            "/unban [نام] | لغو محرومیت با سطح دسترسی مجاز",
+            "/setrank [id] [رتبه] | تغییر رتبه فقط با مجوز بالاتر",
+            "/announce [متن] | پیام رسمی سرور"
+        };
+        showCatalog(account,"دستورهای ادمین‌ها",commands);
+    }
+
     private void showDashboard(String account){
         ScrollView scroll=new ScrollView(this);
         LinearLayout page=new LinearLayout(this); page.setOrientation(1);
@@ -145,6 +203,9 @@ public class MainActivity extends Activity {
         addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showCommands(account,false));
         addTile(page,"دستورهای ادمین‌ها","ADMIN COMMANDS",()->showCommands(account,true));
         addTile(page,"فروشگاه اسکین","SKIN SHOP",()->showSection(account,"فروشگاه اسکین","فروشگاه نمایشی آماده شده؛ خرید و موجودی آنلاین هنوز به سرویس امن سمت سرور نیاز دارد."));
+        addTile(page,"شغل‌ها و رتبه‌بندی","JOBS & RANKS",()->showJobs(account));
+        addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showUserCommands(account));
+        addTile(page,"دستورهای ادمین‌ها","ADMIN COMMANDS",()->showAdminCommands(account));
         addTile(page,"اخبار و رویدادها","NEWS & EVENTS",()->showSection(account,"اخبار و رویدادها","اعلان‌های زنده پس از راه‌اندازی سرویس آنلاین نمایش داده می‌شوند."));
         addTile(page,"پشتیبانی","SUPPORT",()->showSection(account,"پشتیبانی","بخش پشتیبانی FASVORA"));
         addTile(page,"تنظیمات","SETTINGS",()->showSection(account,"تنظیمات","زبان فارسی و انگلیسی در نسخه‌های بعدی قابل تکمیل است."));
