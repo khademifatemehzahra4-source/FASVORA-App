@@ -237,7 +237,17 @@ public class MainActivity extends Activity {
     }
 
     private void startIntro(){
-        setLoginScreen();
+        try{
+            themePlayer=MediaPlayer.create(this,R.raw.empire_theme);
+            if(themePlayer!=null){themePlayer.setLooping(true);themePlayer.setVolume(0.35f,0.35f);themePlayer.start();}
+            VideoView video=new VideoView(this);
+            video.setBackgroundColor(bg);
+            setContentView(video);
+            video.setVideoURI(Uri.parse("android.resource://"+getPackageName()+"/"+R.raw.intro));
+            video.setOnCompletionListener(mp->setLoginScreen());
+            video.setOnErrorListener((mp,what,extra)->{setLoginScreen();return true;});
+            video.start();
+        }catch(Exception e){setLoginScreen();}
     }
 
     private void showServerDesign(String account){
