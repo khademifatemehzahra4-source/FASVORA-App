@@ -27,7 +27,7 @@ jobs:
           curl -fL --retry 3 "https://s6.uupload.ir/files/fasvora_dark_empire_emblem_v2tpd.png" -o app/src/main/res/drawable-nodpi/emblem_art.png
           curl -fL --retry 3 "https://s6.uupload.ir/files/fasvora_dark_empire_neon_branding_collage_vjxe9.png" -o app/src/main/res/drawable-nodpi/branding_collage.png
           curl -fL --retry 3 "https://s6.uupload.ir/files/fasvora_neon_roleplay_dashboard_ltpep.png" -o app/src/main/res/drawable-nodpi/dashboard_art.png
-          curl -fL --retry 3 "https://s6.uupload.ir/files/fasvora_neon_roleplay_dashboard_ltpep.png" -o app/src/main/res/drawable-nodpi/login_art.png
+          curl -fL --retry 3 "https://s6.uupload.ir/files/fasvora_dark_empire_neon_branding_collage_vjxe9.png" -o app/src/main/res/drawable-nodpi/login_art.png
           test -s app/src/main/res/drawable-nodpi/emblem_art.png
           test -s app/src/main/res/drawable-nodpi/branding_collage.png
           test -s app/src/main/res/drawable-nodpi/dashboard_art.png
