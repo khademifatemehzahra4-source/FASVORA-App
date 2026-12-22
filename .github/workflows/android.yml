@@ -21,6 +21,17 @@ jobs:
           mkdir -p app/src/main/res/raw
           ffmpeg -y -f lavfi -i "color=c=#10091d:s=854x480:d=12:r=24" -vf "drawtext=fontcolor=white:fontsize=58:text='FASVORA':x=(w-text_w)/2:y=(h-text_h)/2-35,drawtext=fontcolor=#c58cff:fontsize=24:text='DARK EMPIRE  |  ROLEPLAY':x=(w-text_w)/2:y=(h-text_h)/2+45,fade=t=in:st=0:d=1,fade=t=out:st=10:d=2,format=yuv420p" -an -c:v libx264 -preset ultrafast -crf 30 app/src/main/res/raw/intro.mp4
           ffmpeg -y -f lavfi -i "sine=frequency=110:duration=12" -f lavfi -i "sine=frequency=164.81:duration=12" -f lavfi -i "sine=frequency=220:duration=12" -filter_complex "[0:a]volume=0.10,lowpass=f=220[a0];[1:a]volume=0.06,lowpass=f=400[a1];[2:a]volume=0.04,lowpass=f=600[a2];[a0][a1][a2]amix=inputs=3:duration=longest,afade=t=in:st=0:d=2,afade=t=out:st=9:d=3" -c:a libmp3lame -b:a 96k app/src/main/res/raw/empire_theme.mp3
+      - name: Install FASVORA artwork
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          curl -fL --retry 3 "https://s6.uupload.ir/files/fasvora_dark_empire_emblem_v2tpd.png" -o app/src/main/res/drawable-nodpi/emblem_art.png
+          curl -fL --retry 3 "https://s6.uupload.ir/files/fasvora_dark_empire_neon_branding_collage_vjxe9.png" -o app/src/main/res/drawable-nodpi/branding_collage.png
+          curl -fL --retry 3 "https://s6.uupload.ir/files/fasvora_neon_roleplay_dashboard_ltpep.png" -o app/src/main/res/drawable-nodpi/dashboard_art.png
+          curl -fL --retry 3 "https://s6.uupload.ir/files/fasvora_neon_roleplay_dashboard_ltpep.png" -o app/src/main/res/drawable-nodpi/login_art.png
+          test -s app/src/main/res/drawable-nodpi/emblem_art.png
+          test -s app/src/main/res/drawable-nodpi/branding_collage.png
+          test -s app/src/main/res/drawable-nodpi/dashboard_art.png
+          test -s app/src/main/res/drawable-nodpi/login_art.png
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
