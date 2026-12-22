@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
                 if(db.register(u,p)){showMessage("حساب با موفقیت ساخته شد. اکنون وارد حساب شدی.",true);registerMode=false;refreshMode();}
                 else showMessage("این نام کاربری قبلاً ثبت شده است.",false);
             }else{
-                if(db.login(u,p)){showMessage("ورود موفق بود. خوش آمدی، "+u,true);password.setText("");}
+                if(db.login(u,p)){showDashboard(u);}
                 else showMessage("نام کاربری یا رمز عبور اشتباه است.",false);
             }
         }catch(Exception e){showMessage("خطا در ذخیره‌سازی حساب. دوباره تلاش کن.",false);}
@@ -105,7 +105,68 @@ public class MainActivity extends Activity {
         message=text("",14,0xff70e696,false);form.addView(message);
         form.addView(text("حساب‌ها فعلاً روی همین دستگاه ذخیره می‌شوند.",12,0xffbca9cc,false));
     }
-    @Override public void onCreate(Bundle state){
+
+    private void addPanel(LinearLayout parent,String heading,String body){
+        LinearLayout box=new LinearLayout(this); box.setOrientation(1); box.setPadding(16,12,16,12);
+        box.setBackground(shape(0xff191225,0xff68408b));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=10;
+        parent.addView(box,p);
+        box.addView(text(heading,18,0xffd7a5ff,true));
+        TextView detail=text(body,14,0xffe8e0ef,false); detail.setGravity(Gravity.RIGHT);
+        box.addView(detail);
+    }
+    private void addTile(LinearLayout parent,String heading,String subtitle,Runnable click){
+        TextView b=text(heading+"\n"+subtitle,16,Color.WHITE,true);
+        b.setBackground(shape(0xff251735,0xff8d4bc1));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=9;
+        parent.addView(b,p); b.setOnClickListener(v->click.run());
+    }
+    private void showDashboard(String account){
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout page=new LinearLayout(this); page.setOrientation(1);
+        page.setPadding(18,22,18,24);
+        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
+        scroll.addView(page); setContentView(scroll); root=page;
+        page.addView(text("♛",42,accent,true));
+        page.addView(text("FASVORA",32,Color.WHITE,true));
+        page.addView(text("DARK EMPIRE  •  ROLEPLAY",12,accent,true));
+        addPanel(page,"خوش آمدی، "+account,"حساب کاربری محلی این دستگاه");
+        addPanel(page,"وضعیت سرور","اتصال سرور هنوز پیکربندی نشده است. پس از تنظیم آدرس سرور، امکان اتصال واقعی فعال می‌شود.");
+        addTile(page,"اتصال به سرور","CONNECT TO SERVER",()->new android.app.AlertDialog.Builder(this)
+            .setTitle("اتصال به FASVORA")
+            .setMessage("اتصال آنلاین هنوز راه‌اندازی نشده است. حساب فعلی فقط روی همین دستگاه ذخیره می‌شود.")
+            .setPositiveButton("متوجه شدم",null).show());
+        addPanel(page,"دسترسی سریع","بخش‌های اصلی برنامه");
+        addTile(page,"پروفایل بازیکن","PLAYER PROFILE",()->showSection(account,"پروفایل","نام کاربری: "+account+"\nحساب فعلی: محلی روی این دستگاه"));
+        addTile(page,"فروشگاه اسکین","SKIN SHOP",()->showSection(account,"فروشگاه اسکین","فروشگاه نمایشی آماده شده؛ خرید و موجودی آنلاین هنوز به سرویس امن سمت سرور نیاز دارد."));
+        addTile(page,"اخبار و رویدادها","NEWS & EVENTS",()->showSection(account,"اخبار و رویدادها","اعلان‌های زنده پس از راه‌اندازی سرویس آنلاین نمایش داده می‌شوند."));
+        addTile(page,"پشتیبانی","SUPPORT",()->showSection(account,"پشتیبانی","بخش پشتیبانی FASVORA"));
+        addTile(page,"تنظیمات","SETTINGS",()->showSection(account,"تنظیمات","زبان فارسی و انگلیسی در نسخه‌های بعدی قابل تکمیل است."));
+        addTile(page,"خروج از حساب","LOG OUT",()->{registerMode=false;setLoginScreen();});
+        page.addView(text("FASVORA  •  PLAY ROLEPLAY BE LEGEND",11,0xffbca9cc,true));
+    }
+    private void showSection(String account,String title,String description){
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(20,24,20,24);
+        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
+        scroll.addView(page); setContentView(scroll);
+        page.addView(text("♛",42,accent,true)); page.addView(text("FASVORA",30,Color.WHITE,true));
+        addPanel(page,title,description);
+        addTile(page,"بازگشت به داشبورد","BACK",()->showDashboard(account));
+    }
+    private void setLoginScreen(){
+        ScrollView scroll=new ScrollView(this); root=new LinearLayout(this); root.setOrientation(1);
+        root.setPadding(24,28,24,28); root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
+        scroll.addView(root); setContentView(scroll);
+        root.addView(text("♛",54,accent,true)); root.addView(text("FASVORA",36,Color.WHITE,true));
+        root.addView(text("DARK EMPIRE  •  ROLEPLAY",13,accent,true));
+        LinearLayout card=new LinearLayout(this); card.setOrientation(1); card.setPadding(16,16,16,16);
+        card.setBackground(shape(0xff191225,accent)); LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.topMargin=24; root.addView(card,cp);
+        card.addView(text("FASVORA ROLEPLAY",22,Color.WHITE,true)); card.addView(text("پنل حساب کاربری",15,accent,true));
+        form=new LinearLayout(this); form.setOrientation(1); form.setPadding(0,12,0,0); card.addView(form); refreshMode();
+    }
+\n    @Override public void onCreate(Bundle state){
         super.onCreate(state); db=new Accounts(this);
         getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
         ScrollView scroll=new ScrollView(this);root=new LinearLayout(this);root.setOrientation(1);
