@@ -201,10 +201,11 @@ public class MainActivity extends Activity {
         page.setPadding(18,22,18,24);
         page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
         scroll.addView(page); setContentView(scroll); root=page;
-        page.addView(text("♛",42,accent,true));
+        ImageView crest=new ImageView(this); crest.setImageResource(R.drawable.emblem_art); crest.setAdjustViewBounds(true); crest.setScaleType(ImageView.ScaleType.FIT_CENTER); page.addView(crest,new LinearLayout.LayoutParams(-1,150));
         page.addView(text("FASVORA",32,Color.WHITE,true));
         page.addView(text("DARK EMPIRE  •  ROLEPLAY",12,accent,true));
         ImageView hero=new ImageView(this); hero.setImageResource(R.drawable.dashboard_art); hero.setAdjustViewBounds(true); hero.setScaleType(ImageView.ScaleType.FIT_CENTER); page.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        ImageView brand=new ImageView(this); brand.setImageResource(R.drawable.branding_collage); brand.setAdjustViewBounds(true); brand.setScaleType(ImageView.ScaleType.FIT_CENTER); LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2); bp.topMargin=12; page.addView(brand,bp);
         addPanel(page,"خوش آمدی، "+account,"حساب کاربری محلی این دستگاه");
         addPanel(page,"وضعیت سرور","اتصال سرور هنوز پیکربندی نشده است. پس از تنظیم آدرس سرور، امکان اتصال واقعی فعال می‌شود.");
         addTile(page,"اتصال به سرور","CONNECT TO SERVER",()->new android.app.AlertDialog.Builder(this)
@@ -248,7 +249,8 @@ public class MainActivity extends Activity {
         root.setPadding(24,28,24,28); root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
         scroll.addView(root); setContentView(scroll);
-        ImageView cover=new ImageView(this); cover.setImageResource(R.drawable.login_art); cover.setAdjustViewBounds(true); cover.setScaleType(ImageView.ScaleType.FIT_CENTER); root.addView(cover,new LinearLayout.LayoutParams(-1,230));
+        ImageView crest=new ImageView(this); crest.setImageResource(R.drawable.emblem_art); crest.setAdjustViewBounds(true); crest.setScaleType(ImageView.ScaleType.FIT_CENTER); root.addView(crest,new LinearLayout.LayoutParams(-1,190));
+        ImageView cover=new ImageView(this); cover.setImageResource(R.drawable.login_art); cover.setAdjustViewBounds(true); cover.setScaleType(ImageView.ScaleType.CENTER_CROP); root.addView(cover,new LinearLayout.LayoutParams(-1,190));
         root.addView(text("♛",34,accent,true)); root.addView(text("FASVORA",36,Color.WHITE,true));
         root.addView(text("DARK EMPIRE  •  ROLEPLAY",13,accent,true));
         LinearLayout card=new LinearLayout(this); card.setOrientation(1); card.setPadding(16,16,16,16);
