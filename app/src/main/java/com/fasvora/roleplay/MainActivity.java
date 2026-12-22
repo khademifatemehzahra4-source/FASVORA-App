@@ -200,6 +200,9 @@ public class MainActivity extends Activity {
             .setPositiveButton("متوجه شدم",null).show());
         addPanel(page,"دسترسی سریع","بخش‌های اصلی برنامه");
         addTile(page,"پروفایل بازیکن","PLAYER PROFILE",()->showSection(account,"پروفایل","نام کاربری: "+account+"\nحساب فعلی: محلی روی این دستگاه"));
+        addTile(page,"گوشی و مخاطبین","IN-GAME PHONE",()->showPhone(account));
+        addTile(page,"پاسپورت و مدارک","PASSPORT & ID",()->showPassport(account));
+        addTile(page,"دستورهای اختصاصی شغل‌ها","JOB COMMANDS",()->showJobCommands(account));
         addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showCommands(account,false));
         addTile(page,"دستورهای ادمین‌ها","ADMIN COMMANDS",()->showCommands(account,true));
         addTile(page,"فروشگاه اسکین","SKIN SHOP",()->showSection(account,"فروشگاه اسکین","فروشگاه نمایشی آماده شده؛ خرید و موجودی آنلاین هنوز به سرویس امن سمت سرور نیاز دارد."));
@@ -208,7 +211,7 @@ public class MainActivity extends Activity {
         addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showUserCommands(account));
         addTile(page,"دستورهای ادمین‌ها","ADMIN COMMANDS",()->showAdminCommands(account));
         addTile(page,"اخبار و رویدادها","NEWS & EVENTS",()->showSection(account,"اخبار و رویدادها","اعلان‌های زنده پس از راه‌اندازی سرویس آنلاین نمایش داده می‌شوند."));
-        addTile(page,"پشتیبانی","SUPPORT",()->showSection(account,"پشتیبانی","بخش پشتیبانی FASVORA"));
+        addTile(page,"پشتیبانی و پیام به ادمین","ADMIN SUPPORT",()->showSupport(account));
         addTile(page,"تنظیمات","SETTINGS",()->showSection(account,"تنظیمات","زبان فارسی و انگلیسی در نسخه‌های بعدی قابل تکمیل است."));
         addTile(page,"خروج از حساب","LOG OUT",()->{registerMode=false;setLoginScreen();});
         page.addView(text("FASVORA  •  PLAY ROLEPLAY BE LEGEND",11,0xffbca9cc,true));
@@ -248,6 +251,63 @@ public class MainActivity extends Activity {
             video.setOnErrorListener((mp,what,extra)->{setLoginScreen();return true;});
             video.start();
         }catch(Exception e){setLoginScreen();}
+    }
+
+
+    private void showPhone(String account){
+        String[] items={
+            "تماس | تماس با بازیکن‌های آنلاین پس از اتصال سرویس تلفن",
+            "پیامک | ارسال و دریافت پیام خصوصی با فیلتر ضداسپم",
+            "مخاطبین | ذخیره مخاطب‌های داخل بازی",
+            "بانک | نمایش موجودی و تراکنش‌ها پس از اتصال امن به سرور",
+            "GPS | مسیریابی به مکان‌های عمومی و شغلی",
+            "تنظیمات | زنگ، حالت سکوت و حریم خصوصی"
+        };
+        showCatalog(account,"گوشی داخل بازی",items);
+    }
+    private void showPassport(String account){
+        String[] items={
+            "نام شخصیت | "+account,
+            "شماره پاسپورت | شناسه یکتای اختصاصی که سرور هنگام ساخت شخصیت تولید می‌کند",
+            "شماره تلفن | شماره مجازی داخل بازی که سرور تخصیص می‌دهد",
+            "تاریخ صدور | زمان ساخت شخصیت در سرور",
+            "شغل و رتبه | اطلاعات رسمی شغلی بازیکن",
+            "مجوزها | گواهینامه رانندگی و مجوزهای قابل دریافت",
+            "سوابق | سوابق قانونی و اداری قابل مشاهده برای خود بازیکن"
+        };
+        showCatalog(account,"پاسپورت و مدارک هویتی",items);
+    }
+    private void showSupport(String account){
+        LinearLayout layout=new LinearLayout(this); layout.setOrientation(1); layout.setPadding(20,20,20,20);
+        layout.setBackgroundColor(bg);
+        EditText subject=field("موضوع پیام",false); layout.addView(subject);
+        EditText body=field("متن پیام برای تیم ادمین",false);
+        body.setSingleLine(false); body.setMinLines(4); layout.addView(body);
+        new android.app.AlertDialog.Builder(this).setTitle("ارسال درخواست پشتیبانی")
+            .setView(layout).setNegativeButton("لغو",null)
+            .setPositiveButton("ارسال", (d,w)->{
+                String a=subject.getText().toString().trim(), b=body.getText().toString().trim();
+                if(a.isEmpty()||b.isEmpty()){
+                    new android.app.AlertDialog.Builder(this).setMessage("موضوع و متن پیام را کامل کن.").setPositiveButton("باشه",null).show();
+                }else{
+                    new android.app.AlertDialog.Builder(this)
+                        .setTitle("درخواست آماده شد")
+                        .setMessage("در نسخه فعلی اتصال آنلاین فعال نیست؛ پیام هنوز به ادمین واقعی ارسال نشده است. پس از راه‌اندازی API امن، تیکت با شناسه و وضعیت پیگیری ثبت می‌شود.")
+                        .setPositiveButton("متوجه شدم",null).show();
+                }
+            }).show();
+    }
+    private void showJobCommands(String account){
+        String[] jobs={
+            "پلیس | /duty شروع/پایان شیفت • /mdc بررسی پرونده • /ticket ثبت جریمه • /cuff دستبند • /escort همراهی متهم • /backup درخواست نیروی کمکی • /impound توقیف خودرو • /evidence ثبت مدرک",
+            "اورژانس | /duty شروع/پایان شیفت • /heal درمان با مجوز و شرایط RP • /revive احیای مجاز • /medic درخواست آمبولانس • /carry حمل بیمار • /report ثبت گزارش درمان • /hospital انتقال به بیمارستان",
+            "مکانیکی | /duty شروع/پایان شیفت • /repair تعمیر خودرو • /refuel سوخت‌رسانی • /tow یدک‌کش • /inspect بررسی فنی • /invoice صدور فاکتور • /workshop وضعیت تعمیرگاه",
+            "تاکسی‌رانی | /duty شروع/پایان شیفت • /fare تعیین کرایه • /accept قبول درخواست سفر • /taxi درخواست تاکسی • /meter تاکسی‌متر • /route مسیر سفر • /taxilog ثبت سفر",
+            "دولت | /duty شروع/پایان شیفت • /meeting جلسه رسمی • /law پیشنهاد قانون • /permit بررسی مجوز • /budget گزارش بودجه • /press نشست خبری • /appoint انتصاب با سطح دسترسی",
+            "خبرنگاری | /duty شروع/پایان شیفت • /news انتشار خبر • /interview مصاحبه • /live پخش زنده • /headline تیتر خبر • /correction اصلاحیه • /presspass مجوز خبرنگاری",
+            "گروه‌ها | /faction اطلاعات گروه • /members اعضا • /ranks رتبه‌ها • /invite دعوت عضو • /promote پیشنهاد ارتقا • /garage گاراژ گروه • /storage انبار گروه • /factionchat چت گروه"
+        };
+        showCatalog(account,"راهنمای فرمان‌های هر شغل",jobs);
     }
 
     private void showServerDesign(String account){
