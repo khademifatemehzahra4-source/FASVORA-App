@@ -212,6 +212,7 @@ public class MainActivity extends Activity {
         addTile(page,"کارت پزشکی و بیماری‌ها","MEDICAL ID",()->showMedicalCard(account));
         addTile(page,"ناوگان و پارکینگ فکشن‌ها","FACTION VEHICLES",()->showVehicleFleet(account));
         addTile(page,"مسیر عضویت ارتش، پلیس و FBI","FACTION CAREER PATH",()->showCareerPath(account));
+        addTile(page,"دسترسی رتبه‌ها و چت فکشن","RANK PERMISSIONS & FACTION CHAT",()->showFactionPermissions(account));
         addTile(page,"پاسپورت و مدارک","PASSPORT & ID",()->showPassport(account));
         addTile(page,"دستورهای اختصاصی شغل‌ها","JOB COMMANDS",()->showJobCommands(account));
         addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showCommands(account,false));
@@ -314,6 +315,19 @@ public class MainActivity extends Activity {
         };
         showCatalog(account,"خودروها، هلیکوپترها و پارکینگ‌ها",rows);
     }
+    private void showFactionPermissions(String account){
+        String[] rows={
+            "دسترسی رتبه‌ای | هر رتبه فقط وظایف و فرمان‌های تعیین‌شده برای همان سطح را دارد؛ همه دستورات در سرور کنترل می‌شوند.",
+            "عضوگیری | فقط لیدر و جانشین یا رتبه ارشدِ دارای مجوز می‌تواند عضو جدید دعوت کند.",
+            "اخراج از فکشن | فقط لیدر یا جانشین مجاز می‌تواند عضو را با ثبت دلیل از فکشن خارج کند.",
+            "چت متنی | اعضای همان فکشن با /f یا /factionchat پیام اختصاصی می‌فرستند.",
+            "مکالمه صوتی | /voice ورود به کانال صوتی فکشن و /ptt حالت فشردن برای صحبت؛ فقط اعضای همان فکشن مجازند.",
+            "حریم خصوصی | مجوز میکروفون با انتخاب کاربر فعال می‌شود؛ بی‌صداکردن و گزارش سوءاستفاده وجود دارد و ضبط خودکار مکالمات انجام نمی‌شود.",
+            "امنیت | دعوت، اخراج، ارتقا و دسترسی صوتی باید سمت سرور بررسی و در گزارش مدیریتی ثبت شوند."
+        };
+        showCatalog(account,"دسترسی رتبه‌ها و چت فکشن",rows);
+    }
+
     private void showCareerPath(String account){
         String[] rows={
             "ورود به پلیس | ابتدا تکمیل دوره و سابقه ارتش؛ سپس ثبت درخواست استخدام پلیس و قبولی در ارزیابی",
@@ -358,11 +372,14 @@ public class MainActivity extends Activity {
             "تاکسی‌رانی | /duty • /fare کرایه • /accept قبول سفر • /taxi درخواست تاکسی • /meter تاکسی‌متر • /route مسیر • /taxilog سوابق سفر • /taxigarage پارکینگ تاکسی",
             "دولت | /duty • /meeting جلسه • /law پیشنهاد قانون • /permit مجوز • /budget بودجه • /press نشست خبری • /appoint انتصاب مجاز • /governmentgarage ناوگان دولت",
             "خبرنگاری | /duty • /news انتشار خبر • /interview مصاحبه • /live پخش زنده • /headline تیتر • /correction اصلاحیه • /presspass مجوز خبرنگاری • /media van خودروی رسانه",
+            "همه فکشن‌ها | /f یا /factionchat چت متنی • /voice ورود به مکالمه صوتی فکشن • /ptt نگه‌داشتن برای صحبت • /voicemute بی‌صداکردن عضو طبق مجوز",
+            "مدیریت فکشن | /members فهرست اعضا • /ranks رتبه‌ها • /invite دعوت فقط برای رتبه مجاز • /factionkick اخراج عضو فقط برای لیدر/جانشین با ثبت دلیل • /promote پیشنهاد ارتقا • /garage پارکینگ • /storage انبار",
             "گنگ‌ها | /faction • /members • /ranks • /invite • /promote پیشنهاد ارتقا • /garage پارکینگ اختصاصی • /storage انبار • /factionchat چت گروه • /territory وضعیت محدوده",
             "ارتش | /duty • /roster فهرست نیروها • /training برنامه آموزشی • /rank رتبه • /vehicle تحویل وسیله مجاز • /returnvehicle بازگرداندن وسیله • /garage پارکینگ پایگاه • /report گزارش خدمت",
             "FBI | /duty • /case پرونده • /investigate بررسی پرونده • /evidence ثبت مدرک • /interview مصاحبه رسمی • /warrant درخواست حکم قضایی • /backup پشتیبانی • /fleet ناوگان اختصاصی",
             "دادگستری | /case پرونده ارجاعی • /summon احضاریه • /review بررسی • /prosecutor درخواست دادستانی • /hearing جلسه • /verdict نتیجه مجاز • /archive بایگانی",
             "قاضی | /docket فهرست جلسات • /hearing جلسه • /review مستندات • /verdict رأی • /sentence حکم در چارچوب قوانین بازی",
+            "قواعد رتبه‌ها | اعضای عادی وظایف پایه، رتبه‌های میانی مسئولیت‌های تخصصی و لیدر/جانشین مدیریت عضوگیری و اخراج را با ثبت دلیل دارند.",
             "دادگاه | /schedule برنامه جلسات • /summon احضاریه • /records بایگانی • /courtroom سالن دادگاه • /archive آرای ثبت‌شده",
             "راننده کامیون | /duty • /delivery شروع/پایان مأموریت • /load بارگیری مجاز • /unload تخلیه • /route مسیر • /truckgarage پارکینگ ناوگان",
             "تاجر | /business مدیریت کسب‌وکار • /stock موجودی فروشگاه • /sell فروش کالاهای مجاز • /invoice فاکتور • /businessbank حساب کسب‌وکار"
