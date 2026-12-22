@@ -234,7 +234,8 @@ public class MainActivity extends Activity {
         card.addView(text("FASVORA ROLEPLAY",22,Color.WHITE,true)); card.addView(text("پنل حساب کاربری",15,accent,true));
         form=new LinearLayout(this); form.setOrientation(1); form.setPadding(0,12,0,0); card.addView(form); refreshMode();
     }
-\n    private void startIntro(){
+
+    private void startIntro(){
         try{
             themePlayer=MediaPlayer.create(this,R.raw.empire_theme);
             if(themePlayer!=null){themePlayer.setLooping(true);themePlayer.setVolume(0.42f,0.42f);themePlayer.start();}
