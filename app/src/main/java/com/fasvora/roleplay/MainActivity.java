@@ -99,14 +99,44 @@ public class MainActivity extends Activity {
     }
     private void refreshMode(){
         form.removeAllViews();
-        form.addView(text(registerMode?"ساخت حساب جدید":"ورود به حساب",20,Color.WHITE,true));
-        username=field("Username",false); form.addView(username,new LinearLayout.LayoutParams(-1,56));
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(0,16,0,4);
+
+        TextView heading=text(registerMode?"ساخت حساب جدید":"ورود به حساب",21,Color.WHITE,true);
+        LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);
+        hp.bottomMargin=18;
+        form.addView(heading,hp);
+
+        TextView userLabel=text("نام کاربری",13,0xffd7a5ff,true);
+        userLabel.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        form.addView(userLabel,new LinearLayout.LayoutParams(-1,-2));
+        username=field("Username",false);
+        username.setMinHeight(56);
+        LinearLayout.LayoutParams up=new LinearLayout.LayoutParams(-1,58);
+        up.topMargin=6; up.bottomMargin=16;
+        form.addView(username,up);
+
+        TextView passLabel=text("رمز عبور",13,0xffd7a5ff,true);
+        passLabel.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        form.addView(passLabel,new LinearLayout.LayoutParams(-1,-2));
         password=field("Password (minimum 8 characters)",true);
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,56);p.topMargin=10;form.addView(password,p);
+        password.setMinHeight(56);
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,58);
+        pp.topMargin=6; pp.bottomMargin=18;
+        form.addView(password,pp);
+
         action(registerMode?"CREATE ACCOUNT":"LOGIN",()->submit());
-        action(registerMode?"Back to login":"Create new account",()->{registerMode=!registerMode;refreshMode();});
-        message=text("",14,0xff70e696,false);form.addView(message);
-        form.addView(text("حساب‌ها فعلاً روی همین دستگاه ذخیره می‌شوند.",12,0xffbca9cc,false));
+        action(registerMode?"بازگشت به ورود":"ساخت حساب جدید",()->{registerMode=!registerMode;refreshMode();});
+
+        message=text("",14,0xff70e696,false);
+        message.setMinHeight(42);
+        LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,-2);
+        mp.topMargin=10; mp.bottomMargin=6;
+        form.addView(message,mp);
+
+        TextView local=text("حساب‌ها فعلاً روی همین دستگاه ذخیره می‌شوند.",12,0xffbca9cc,false);
+        local.setGravity(Gravity.CENTER);
+        form.addView(local,new LinearLayout.LayoutParams(-1,-2));
     }
 
     private void addPanel(LinearLayout parent,String heading,String body){
@@ -260,23 +290,52 @@ public class MainActivity extends Activity {
         addTile(page,"بازگشت به داشبورد","BACK",()->showDashboard(account));
     }
     private void setLoginScreen(){
-        ScrollView scroll=new ScrollView(this); root=new LinearLayout(this); root.setOrientation(1);
-        root.setPadding(24,28,24,28); root.setGravity(Gravity.CENTER_HORIZONTAL);
+        ScrollView scroll=new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
+        root=new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL);
+        root.setPadding(22,20,22,30);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff190c2a,bg,0xff0d0818}));
-        scroll.addView(root); setContentView(scroll);
+        scroll.addView(root,new ScrollView.LayoutParams(-1,-2));
+        setContentView(scroll);
+
         ImageView crest=new ImageView(this);
         crest.setImageResource(R.drawable.emblem_art);
         crest.setAdjustViewBounds(true);
         crest.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams crestParams=new LinearLayout.LayoutParams(-1,142);
-        crestParams.bottomMargin=10;
+        LinearLayout.LayoutParams crestParams=new LinearLayout.LayoutParams(-1,126);
+        crestParams.bottomMargin=8;
         root.addView(crest,crestParams);
-        root.addView(text("FASVORA",36,Color.WHITE,true));
-        root.addView(text("DARK EMPIRE  •  ROLEPLAY",13,accent,true));
-        LinearLayout card=new LinearLayout(this); card.setOrientation(1); card.setPadding(16,16,16,16);
-        card.setBackground(shape(0xff191225,accent)); LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.topMargin=24; root.addView(card,cp);
-        card.addView(text("FASVORA ROLEPLAY",22,Color.WHITE,true)); card.addView(text("پنل حساب کاربری",15,accent,true));
-        form=new LinearLayout(this); form.setOrientation(1); form.setPadding(0,12,0,0); card.addView(form); refreshMode();
+
+        TextView brand=text("FASVORA",32,Color.WHITE,true);
+        root.addView(brand,new LinearLayout.LayoutParams(-1,-2));
+        TextView tagline=text("DARK EMPIRE  •  ROLEPLAY",12,accent,true);
+        LinearLayout.LayoutParams tagParams=new LinearLayout.LayoutParams(-1,-2);
+        tagParams.bottomMargin=18;
+        root.addView(tagline,tagParams);
+
+        LinearLayout card=new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(20,18,20,20);
+        card.setBackground(shape(0xff191225,accent));
+        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);
+        cp.topMargin=4;
+        cp.bottomMargin=16;
+        root.addView(card,cp);
+
+        card.addView(text("FASVORA ROLEPLAY",21,Color.WHITE,true),
+            new LinearLayout.LayoutParams(-1,-2));
+        card.addView(text("پنل حساب کاربری",14,accent,true),
+            new LinearLayout.LayoutParams(-1,-2));
+
+        form=new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(0,8,0,0);
+        card.addView(form,new LinearLayout.LayoutParams(-1,-2));
+        refreshMode();
     }
 
     private void startIntro(){
