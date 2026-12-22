@@ -1,4 +1,5 @@
 name: Build FASVORA APK
+# Rebuild after the latest UI spacing fix
 on:
   push:
     branches: [ "main" ]
