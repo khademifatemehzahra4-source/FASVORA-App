@@ -203,6 +203,7 @@ public class MainActivity extends Activity {
         addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showCommands(account,false));
         addTile(page,"دستورهای ادمین‌ها","ADMIN COMMANDS",()->showCommands(account,true));
         addTile(page,"فروشگاه اسکین","SKIN SHOP",()->showSection(account,"فروشگاه اسکین","فروشگاه نمایشی آماده شده؛ خرید و موجودی آنلاین هنوز به سرویس امن سمت سرور نیاز دارد."));
+        addTile(page,"قوانین و سیستم‌های سرور","SERVER DESIGN",()->showServerDesign(account));
         addTile(page,"شغل‌ها و رتبه‌بندی","JOBS & RANKS",()->showJobs(account));
         addTile(page,"دستورهای بازیکنان","PLAYER COMMANDS",()->showUserCommands(account));
         addTile(page,"دستورهای ادمین‌ها","ADMIN COMMANDS",()->showAdminCommands(account));
@@ -236,18 +237,20 @@ public class MainActivity extends Activity {
     }
 
     private void startIntro(){
-        try{
-            themePlayer=MediaPlayer.create(this,R.raw.empire_theme);
-            if(themePlayer!=null){themePlayer.setLooping(true);themePlayer.setVolume(0.42f,0.42f);themePlayer.start();}
-            VideoView video=new VideoView(this);
-            video.setBackgroundColor(bg);
-            setContentView(video);
-            video.setVideoURI(Uri.parse("android.resource://"+getPackageName()+"/"+R.raw.intro));
-            video.setOnCompletionListener(mp->setLoginScreen());
-            video.setOnErrorListener((mp,what,extra)->{setLoginScreen();return true;});
-            video.start();
-        }catch(Exception e){setLoginScreen();}
+        setLoginScreen();
     }
+
+    private void showServerDesign(String account){
+        String[] policies={
+            "سبک Serious RP | تعامل‌ها باید منطقی، قانون‌مند و هماهنگ با شخصیت داخل بازی باشند. رفتار خارج از نقش و سوءاستفاده از باگ‌ها طبق قوانین رسیدگی می‌شود.",
+            "اقتصاد Fast | درآمد شغل‌ها و فعالیت‌ها سریع‌تر است؛ قیمت‌ها، پاداش‌ها و هزینه‌ها طوری تنظیم می‌شوند که پول ارزش خود را حفظ کند.",
+            "ارتقای Hybrid | ارتقا بر پایه سابقه و فعالیت ثبت‌شده، ارزیابی یا آزمون متناسب با رتبه و تأیید مسئول مجاز انجام می‌شود.",
+            "شفافیت مدیریتی | تغییر رتبه، جریمه و تصمیم‌های مهم باید دلیل و گزارش ثبت‌شده داشته باشند.",
+            "عدالت رقابتی | خریدهای ظاهری نباید مزیت ناعادلانه در رقابت یا دسترسی مدیریتی ایجاد کنند."
+        };
+        showCatalog(account,"قوانین و سیستم‌های FASVORA",policies);
+    }
+
     private void showCommands(String account,boolean admin){
         ScrollView scroll=new ScrollView(this);
         LinearLayout page=new LinearLayout(this); page.setOrientation(1); page.setPadding(18,20,18,24);
