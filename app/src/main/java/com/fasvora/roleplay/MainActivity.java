@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
         }
     }
 
+    private int dp(float value){ return (int)(value*getResources().getDisplayMetrics().density+0.5f); }
+
     private GradientDrawable shape(int color,int stroke){
         GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(24);
         if(stroke!=0)d.setStroke(2,stroke); return d;
@@ -75,9 +77,13 @@ public class MainActivity extends Activity {
         return e;
     }
     private void action(String title,Runnable run){
-        TextView b=text(title,16,Color.WHITE,true); b.setBackground(shape(0xff54258a,accent));
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,56); p.topMargin=12; form.addView(b,p);
-        b.setOnClickListener(v->run.run());
+        TextView b=text(title,16,Color.WHITE,true);
+        b.setGravity(Gravity.CENTER); b.setMinHeight(dp(58));
+        b.setPadding(dp(16),dp(14),dp(16),dp(14));
+        b.setBackground(shape(0xff54258a,accent));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
+        p.topMargin=dp(12); p.bottomMargin=dp(8);
+        form.addView(b,p); b.setOnClickListener(v->run.run());
     }
     private void showMessage(String s,boolean ok){
         message.setText(s); message.setTextColor(ok?0xff70e696:0xffff7777);
@@ -140,25 +146,35 @@ public class MainActivity extends Activity {
     }
 
     private void addPanel(LinearLayout parent,String heading,String body){
-        LinearLayout box=new LinearLayout(this); box.setOrientation(1); box.setPadding(16,12,16,12);
+        LinearLayout box=new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(dp(18),dp(16),dp(18),dp(16));
+        box.setMinimumHeight(dp(84));
         box.setBackground(shape(0xff191225,0xff68408b));
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=10;
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
+        p.topMargin=dp(8); p.bottomMargin=dp(8);
         parent.addView(box,p);
-        box.addView(text(heading,18,0xffd7a5ff,true));
-        TextView detail=text(body,14,0xffe8e0ef,false); detail.setGravity(Gravity.RIGHT);
-        box.addView(detail);
+        TextView titleView=text(heading,17,0xffd7a5ff,true);
+        titleView.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        titleView.setPadding(dp(4),dp(4),dp(4),dp(8));
+        box.addView(titleView,new LinearLayout.LayoutParams(-1,-2));
+        TextView detail=text(body,14,0xffe8e0ef,false);
+        detail.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        detail.setLineSpacing(dp(3),1.12f);
+        detail.setPadding(dp(4),dp(4),dp(4),dp(4));
+        box.addView(detail,new LinearLayout.LayoutParams(-1,-2));
     }
     private void addTile(LinearLayout parent,String heading,String subtitle,Runnable click){
-        TextView b=text(heading+"\n"+subtitle,16,Color.WHITE,true);
-        b.setGravity(Gravity.CENTER);
-        b.setMinHeight(76);
-        b.setPadding(18,14,18,14);
-        b.setLineSpacing(3f,1.05f);
+        TextView b=text(heading+"\\n"+subtitle,16,Color.WHITE,true);
+        b.setGravity(Gravity.CENTER); b.setIncludeFontPadding(true);
+        b.setMinHeight(dp(82));
+        b.setPadding(dp(18),dp(16),dp(18),dp(16));
+        b.setLineSpacing(dp(5),1.08f);
         b.setBackground(shape(0xff251735,0xff8d4bc1));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
-        p.topMargin=10; p.bottomMargin=2;
-        parent.addView(b,p);
-        b.setOnClickListener(v->click.run());
+        p.topMargin=dp(8); p.bottomMargin=dp(8);
+        parent.addView(b,p); b.setOnClickListener(v->click.run());
     }
 
     private void showCatalog(String account,String title,String[] rows){
