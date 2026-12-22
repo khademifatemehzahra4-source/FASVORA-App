@@ -474,7 +474,8 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state); db=new Accounts(this);
         getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg);
-        startIntro();
+        // Open the login UI immediately; intro video must never block the first screen.
+        setLoginScreen();
     }
     @Override protected void onDestroy(){if(themePlayer!=null){if(themePlayer.isPlaying())themePlayer.stop();themePlayer.release();themePlayer=null;} if(db!=null)db.close();super.onDestroy();}
 }
