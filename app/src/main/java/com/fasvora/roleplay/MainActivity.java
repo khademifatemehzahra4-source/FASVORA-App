@@ -77,12 +77,12 @@ public class MainActivity extends Activity {
         return e;
     }
     private void action(String title,Runnable run){
-        TextView b=text(title,16,Color.WHITE,true);
-        b.setGravity(Gravity.CENTER); b.setMinHeight(dp(58));
-        b.setPadding(dp(16),dp(14),dp(16),dp(14));
+        TextView b=text(title,18,Color.WHITE,true);
+        b.setGravity(Gravity.CENTER); b.setMinHeight(dp(70));
+        b.setPadding(dp(18),dp(18),dp(18),dp(18));
         b.setBackground(shape(0xff54258a,accent));
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
-        p.topMargin=dp(12); p.bottomMargin=dp(8);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(70));
+        p.topMargin=dp(12); p.bottomMargin=dp(12);
         form.addView(b,p); b.setOnClickListener(v->run.run());
     }
     private void showMessage(String s,boolean ok){
@@ -106,42 +106,50 @@ public class MainActivity extends Activity {
     private void refreshMode(){
         form.removeAllViews();
         form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(0,16,0,4);
+        form.setPadding(0,dp(22),0,dp(12));
 
-        TextView heading=text(registerMode?"ساخت حساب جدید":"ورود به حساب",21,Color.WHITE,true);
+        TextView heading=text(registerMode?"ساخت حساب جدید":"ورود به حساب",23,Color.WHITE,true);
         LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);
-        hp.bottomMargin=18;
+        hp.bottomMargin=dp(28);
         form.addView(heading,hp);
 
-        TextView userLabel=text("نام کاربری",13,0xffd7a5ff,true);
+        TextView userLabel=text("نام کاربری",16,0xffd7a5ff,true);
         userLabel.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        userLabel.setPadding(dp(6),dp(8),dp(6),dp(8));
         form.addView(userLabel,new LinearLayout.LayoutParams(-1,-2));
-        username=field("Username",false);
-        username.setMinHeight(56);
-        LinearLayout.LayoutParams up=new LinearLayout.LayoutParams(-1,58);
-        up.topMargin=6; up.bottomMargin=16;
+        username=field("نام کاربری خود را وارد کن",false);
+        username.setTextSize(17);
+        username.setGravity(Gravity.CENTER_VERTICAL|Gravity.RIGHT);
+        username.setMinHeight(dp(70));
+        LinearLayout.LayoutParams up=new LinearLayout.LayoutParams(-1,dp(70));
+        up.topMargin=dp(8); up.bottomMargin=dp(26);
         form.addView(username,up);
 
-        TextView passLabel=text("رمز عبور",13,0xffd7a5ff,true);
+        TextView passLabel=text("رمز عبور",16,0xffd7a5ff,true);
         passLabel.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        passLabel.setPadding(dp(6),dp(8),dp(6),dp(8));
         form.addView(passLabel,new LinearLayout.LayoutParams(-1,-2));
-        password=field("Password (minimum 8 characters)",true);
-        password.setMinHeight(56);
-        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,58);
-        pp.topMargin=6; pp.bottomMargin=18;
+        password=field("رمز عبور (حداقل ۸ کاراکتر)",true);
+        password.setTextSize(17);
+        password.setGravity(Gravity.CENTER_VERTICAL|Gravity.RIGHT);
+        password.setMinHeight(dp(70));
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(70));
+        pp.topMargin=dp(8); pp.bottomMargin=dp(28);
         form.addView(password,pp);
 
-        action(registerMode?"CREATE ACCOUNT":"LOGIN",()->submit());
-        action(registerMode?"بازگشت به ورود":"ساخت حساب جدید",()->{registerMode=!registerMode;refreshMode();});
+        action(registerMode?"ساخت حساب کاربری":"ورود به حساب",()->submit());
+        action(registerMode?"بازگشت به صفحه ورود":"ساخت حساب جدید",()->{registerMode=!registerMode;refreshMode();});
 
-        message=text("",14,0xff70e696,false);
-        message.setMinHeight(42);
+        message=text("",15,0xff70e696,false);
+        message.setMinHeight(dp(52));
+        message.setLineSpacing(dp(3),1.08f);
         LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(-1,-2);
-        mp.topMargin=10; mp.bottomMargin=6;
+        mp.topMargin=dp(16); mp.bottomMargin=dp(10);
         form.addView(message,mp);
 
-        TextView local=text("حساب‌ها فعلاً روی همین دستگاه ذخیره می‌شوند.",12,0xffbca9cc,false);
+        TextView local=text("حساب‌ها فعلاً روی همین دستگاه ذخیره می‌شوند.",13,0xffbca9cc,false);
         local.setGravity(Gravity.CENTER);
+        local.setPadding(dp(4),dp(10),dp(4),dp(10));
         form.addView(local,new LinearLayout.LayoutParams(-1,-2));
     }
 
@@ -335,10 +343,10 @@ public class MainActivity extends Activity {
         LinearLayout card=new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setPadding(20,18,20,20);
+        card.setPadding(dp(24),dp(26),dp(24),dp(28));
         card.setBackground(shape(0xff191225,accent));
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);
-        cp.topMargin=4;
+        cp.topMargin=dp(12);
         cp.bottomMargin=16;
         root.addView(card,cp);
 
@@ -349,7 +357,7 @@ public class MainActivity extends Activity {
 
         form=new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(0,8,0,0);
+        form.setPadding(0,dp(18),0,0);
         card.addView(form,new LinearLayout.LayoutParams(-1,-2));
         refreshMode();
     }
